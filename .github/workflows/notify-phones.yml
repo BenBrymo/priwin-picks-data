@@ -1,0 +1,19 @@
+name: Notify phones
+
+on:
+  push:
+    paths:
+      - 'pack.zip'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install helpers
+        run: pip install google-auth requests
+      - name: Send the push
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+        run: python scripts/notify.py
