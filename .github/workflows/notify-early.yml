@@ -1,0 +1,20 @@
+name: Notify phones (early pack)
+
+# Runs when early.txt is uploaded and sends the Monday push (only premium phones show a notification for it).
+on:
+  push:
+    paths:
+      - 'early.txt'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install helpers
+        run: pip install google-auth requests
+      - name: Send the push
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+        run: python scripts/notify.py early
