@@ -9,13 +9,23 @@ from google.oauth2 import service_account
 
 info = json.loads(os.environ["FCM_SERVICE_ACCOUNT"])
 
-with zipfile.ZipFile("pack.zip") as z:
-    prefs = json.loads(z.read("settings.json"))
-stamp = prefs.get("flex_stamp")
-if not stamp:
-    print("pack.zip has no stamp, so no push is sent")
-    sys.exit(0)
-stamp = json.loads(stamp)
+# which pack is this: the week it was made for, and 1 = Monday pack, 2 = Thursday pack (stamped by Priwin)
+if sys.argv[1:] == ["early"]:
+    # early.txt was uploaded: the Monday (early) pack. Mon-Wed it is for this week, Thu-Sun for next week.
+    import datetime
+    today = datetime.datetime.utcnow().date()
+    monday = today - datetime.timedelta(days=today.weekday())
+    if today.weekday() >= 3:
+        monday += datetime.timedelta(days=7)
+    stamp = {"w": monday.isoformat(), "p": 1}
+else:
+    with zipfile.ZipFile("pack.zip") as z:
+        prefs = json.loads(z.read("settings.json"))
+    stamp = prefs.get("flex_stamp")
+    if not stamp:
+        print("pack.zip has no stamp, so no push is sent")
+        sys.exit(0)
+    stamp = json.loads(stamp)
 
 creds = service_account.Credentials.from_service_account_info(
     info, scopes=["https://www.googleapis.com/auth/firebase.messaging"]
